@@ -1,4 +1,4 @@
-package org.jetbrains.plugins.template.toolWindow
+package org.jetbrains.plugins.miduCodeLineCounter.toolWindow
 
 import com.intellij.openapi.application.readAction
 import com.intellij.openapi.components.service
@@ -13,11 +13,11 @@ import com.intellij.ui.table.JBTable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.jetbrains.plugins.template.MyBundle
-import org.jetbrains.plugins.template.services.MyProjectService
+import org.jetbrains.plugins.miduCodeLineCounter.MyBundle
+import org.jetbrains.plugins.miduCodeLineCounter.services.MyProjectService
 import java.awt.BorderLayout
 import javax.swing.JButton
+import javax.swing.SwingUtilities
 import javax.swing.table.DefaultTableModel
 
 class MyToolWindowFactory : ToolWindowFactory {
@@ -45,7 +45,7 @@ class MyToolWindowFactory : ToolWindowFactory {
             MyBundle.message("column.blankLines"),
         )
 
-        private val tableModel = DefaultTableModel(columnNames, 0).apply {
+        private val tableModel = object : DefaultTableModel(columnNames, 0) {
             override fun isCellEditable(row: Int, column: Int) = false
         }
 
@@ -75,10 +75,10 @@ class MyToolWindowFactory : ToolWindowFactory {
             coroutineScope.launch {
                 val statsList = readAction { service.countLines() }
 
-                withContext(Dispatchers.Main) {
+                SwingUtilities.invokeLater {
                     for (stats in statsList) {
                         tableModel.addRow(
-                            arrayOf(
+                            arrayOf<Any>(
                                 ".${stats.extension}",
                                 stats.fileCount,
                                 stats.lineCount,
@@ -101,5 +101,4 @@ class MyToolWindowFactory : ToolWindowFactory {
             }
         }
     }
-}
 }

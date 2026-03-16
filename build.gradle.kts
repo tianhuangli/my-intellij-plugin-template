@@ -15,11 +15,15 @@ group = providers.gradleProperty("pluginGroup").get()
 version = providers.gradleProperty("pluginVersion").get()
 
 // Set the JVM language level used to build the project.
+// Disable Toolchain auto-detection to avoid "Packages does not exist" error with Microsoft OpenJDK on macOS.
+// Instead, use the JDK that is running Gradle itself.
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
 kotlin {
-    jvmToolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
-        vendor.set(JvmVendorSpec.matching("Microsoft"))
-    }
+    jvmToolchain(21)
 }
 
 // Configure project's dependencies

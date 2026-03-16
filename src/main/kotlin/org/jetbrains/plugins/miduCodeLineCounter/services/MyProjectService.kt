@@ -1,4 +1,4 @@
-package org.jetbrains.plugins.template.services
+package org.jetbrains.plugins.miduCodeLineCounter.services
 
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
